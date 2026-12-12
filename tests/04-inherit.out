@@ -1,0 +1,8 @@
+child_index=0 pid=23988
+child_index=1 pid=27664
+child_index=2 pid=28608
+child_exit=0 output='worker_pid=23988 target_mb=15\nallocated_mb=8\nallocated_mb=16\nNO_MEMORY_ERROR'
+child_exit=0 output='worker_pid=27664 target_mb=15\nallocated_mb=8\nallocated_mb=16\nNO_MEMORY_ERROR'
+child_exit=0 output='worker_pid=28608 target_mb=15\nallocated_mb=8\nallocated_mb=16\nNO_MEMORY_ERROR'
+child_exit_codes=[0, 0, 0]
+0

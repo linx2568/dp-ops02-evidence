@@ -1,0 +1,419 @@
+DP-DEV-OPS-02 tracked diff (AGENTS.md; HEAD..worktree)
+Note: this includes the earlier OPS-01 additions already present in the worktree; OPS-02 is the last 52 added lines.
+
+diff --git a/AGENTS.md b/AGENTS.md
+index d68581e..ea0253f 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -14,6 +14,22 @@ execution path); `docs/MEASUREMENTS.md` holds the measured figures;
+ `docs/010-OOS3-REDLINE-DECISION-PACKET.md` are dated batch/audit reports — read
+ their top-of-file addenda before trusting a status line.
+ 
++## 项目推进原则：业务闭环优先
++
++本节是项目的长期定调（DP-LIVE-09，2026-12-12），优先于任何"把架构做完整"的冲动；下面的 Build/test、traps、Money、Storage、Servers 等规则全部继续有效。
++
++- 优先做业务闭环，不再为了架构完美而无限扩展研究任务。
++- 本项目的最终目标是可靠完成：**数据采集 → 可信行情 → 策略判断 → 影子决策 → 订单执行**。
++- 所有工程任务首先回答一个问题：**它解决了哪个实际业务阻塞？**
++- 优先修复影响行情正确性、信号正确性、订单正确性和风险控制的问题。
++- 优先采用最小、明确、可测试的实现；不为抽象而抽象，不为架构完整而增加不必要的状态机、协议支持或子系统。
++- 研究工作必须服务于明确的业务决策或安全问题。没有证据证明会阻塞业务交付的研究，不无限延伸。
++- 遇到异常，优先实现安全阻断、可靠恢复和必要观测；只有当根因影响数据正确性、资金安全或业务连续性时，才进一步深挖。
++- 每项任务必须有明确目标、最小修改范围、可判定的验收标准和明确不做事项。
++- 不为追求零断连、零告警或架构完美而牺牲业务进度。系统必须做到**行情不可信时不产生错误信号**，行情恢复后能够可靠继续工作。
++- 不擅自更改策略、交易参数、金额约束、实盘开关或 Kill Switch。涉及真实交易和生产部署的变更必须由主控明确批准。
++- 技术复杂度应服务于业务结果，而不是成为项目目标。
++
+ ## Build and test
+ 
+ ```
+@@ -417,6 +433,387 @@ use the installed GPUI and design skills (user-level, junctioned into
+   *untracked-by-default*, not ignored: `.gitignore` does not cover `.agents/`,
+   so a skill added here later still needs an explicit `git add`.
+ 
++## GPUI Desktop 调试与验证规范
++
++**适用范围：**所有使用 Rust GPUI 开发的 Desktop 功能、布局、组件、主题、交互和性能问题。开发者必须优先使用 GPUI 自身的调试能力和原生 Windows UI 自动化能力，不得将截图作为唯一调试手段。
++
++### GPUI DevTools
++
++项目当前 GPUI 基线为 0.3.0，已经验证可选集成 `gpui-devtools` 0.8.x。使用前必须检查当前 `Cargo.lock` 的 GPUI 版本和依赖关系，不得仅根据版本号猜测兼容性。
++
++- DevTools 通过独立 optional feature 启用。本项目 feature 名为 `desktop-devtools`。
++- 调试构建：在 `desktop/` 内执行 `cargo build --release --features desktop-devtools`，运行时设 `DEEP_PREDICTION_DESKTOP_DEVTOOLS=1`。
++- 正式 Release 默认不启用 DevTools，正式构建就是 `cargo build --release`。
++- 不得为了使用 DevTools 随意升级 GPUI，不得引入第二份不兼容的 GPUI，不得把 profiler 或开发工具依赖意外带入正式构建。
++- 调试快捷键为 `Ctrl + Alt + I`。
++
++优先利用 DevTools 检查：Element Picker、Selected Element、Source Location、Element ID / Instance ID、Box Model、Layout、Computed Values、Temporary Style Edits、Keyboard、Performance / Profiler。
++
++常见问题的排查顺序：
++
++1. 先选中实际错误的元素。
++2. 检查元素源码位置。
++3. 检查 Box Model 和实际布局尺寸。
++4. 检查父子布局关系、flex、overflow 和约束。
++5. 检查 computed layout/style。
++6. 使用临时样式修改验证判断。
++7. 再修改正式代码。
++
++不得只凭截图猜测元素为什么错位。
++
++### GPUI 依赖与版本纪律
++
++以仓库实际 `Cargo.lock` 为准。当前已知限制：
++
++- 项目使用裸 `gpui` 0.3.0。
++- `gpui-kit` 0.13.x 依赖 `gpui-pre`，可能引入另一份 GPUI，不得直接使用。
++- 不得为了使用某个组件库或测试宏，未经评估就引入第二套 GPUI。
++- `TestWindowExt` 等 API 在 0.3 不存在，不得编造调用方式。
++- Offscreen Renderer 在当前 Windows + GPUI 版本组合中能力有限，不得假定 macOS 上可用的测试方式在 Windows 同样可用。
++
++引入任何 GPUI 相关工具或依赖之前，必须先核对：依赖树；GPUI 版本唯一性；Windows 支持情况；release 是否意外包含开发依赖；是否影响现有应用启动和窗口生命周期。
++
++### Windows 原生 UI Automation
++
++Windows GPUI 应用应优先支持外部 UI Automation 检查。优先使用 Microsoft WinApp CLI（环境已安装且兼容时）、Windows 内置 UI Automation API / COM，或其他经过验证的原生窗口自动化工具。不得为了调试修改 Windows 用户账户、设置登录密码或降低系统安全策略。
++
++GPUI 元素应提供合理的 Accessibility Role、Accessible Name、Accessibility State、`aria_label`、稳定的应用内 `ElementId` / Debug Selector。关键交互元素应能被 UIA 识别并执行适当的 Invoke / Value / Selection 操作。
++
++必须检查：导航是否可发现和调用；按钮是否有 InvokePattern；表格是否正确发布行和列信息；状态元素是否有正确语义；输入框、选择器和对话框是否发布正确控件类型；Disabled 是否正确暴露为不可用；当前选中状态是否意外影响可访问操作。
++
++当前 gpui 0.3 / AccessKit 0.24 对 UIA `AutomationId` 的支持存在限制。在没有上游能力时，使用稳定的 `aria_label`、`ElementId` 和 `debug_selector`，不要伪造 `AutomationId`。本机还观察到 `BoundingRectangle` 在 150% DPI 下可能给出窗口外坐标，**不得用 UIA 矩形直接换算鼠标点击位置**；那类点击要以渲染截图上实测的坐标或 GPUI 测试中的 `debug_bounds` 为准，并在报告中把“UIA 可见”和“坐标可点”分开陈述。
++
++### GPUI UI Integration Tests
++
++优先使用当前 GPUI 版本真实提供的测试工具。当前已知可使用：`#[gpui::test]`、`TestAppContext`、`VisualTestContext`、合成鼠标与键盘事件、`debug_bounds`、实际 `WindowHandle` 测试、模拟窗口尺寸和 scale factor 变化。
++
++测试应尽量断言业务状态和组件状态，不得仅断言按钮文字存在。重点覆盖：导航；用户输入；操作回调；页面状态切换；异步任务和进度；错误和恢复；窗口尺寸变化；DPI 与缩放；重复操作；页面卸载与后台任务清理。
++
++不要为了获得某个测试宏而引入不兼容的 GPUI。
++
++### Windows GPUI 调试构建
++
++当前项目已观察到 Windows 上 GPUI dev profile 可能发生首帧栈溢出（`0xC00000FD`）。在该问题仍存在时：
++
++- 实际 GUI 检查优先使用优化构建。
++- DevTools 诊断使用 release + `desktop-devtools`。
++- 正式交付使用默认 release。
++- 不得把调试 feature 构建当作正式发布二进制。
++
++参考调试构建：
++
++```
++cd desktop
++cargo build --release --features desktop-devtools
++$env:DEEP_PREDICTION_DESKTOP_DEVTOOLS = "1"
++.\target\release\deep-prediction-desktop.exe
++```
++
++正式构建：
++
++```
++cd desktop
++cargo build --release
++```
++
++构建后必须检查默认 Release 中没有 DevTools 依赖和调试注入。
++
++### 视觉验证纪律
++
++截图仍然重要，但它是最终视觉验收工具，不是唯一的开发调试手段。推荐工作流：
++
++```
++代码修改
++  ↓
++GPUI DevTools 检查
++  ↓
++UI Automation 检查
++  ↓
++GPUI UI Integration Tests
++  ↓
++实际窗口视觉检查
++  ↓
++Release 构建检查
++```
++
++发现问题必须追溯到具体元素、布局约束、状态或交互逻辑。不允许只调整截图中的视觉表象而不解决根本原因。
++
++对于实际运行的 GUI，必须区分：源码检查结果；UI Tests 结果；UIA 实际运行结果；DevTools 实际观察结果；截图视觉证据。不能用一种证据冒充另一种证据。
++
++## Windows 后台 GUI 调试与桌面隔离规范
++
++**适用范围：**所有 GPUI Desktop 开发、视觉检查、UIA 操作和截图取证。默认目标是让 Agent 在后台完成工作，不抢占用户的鼠标、键盘、前台窗口、焦点和活动桌面。
++
++### 默认必须静默
++
++- 所有 GPUI Desktop 开发任务优先使用：`cargo check` / `cargo build` / `cargo test`；GPUI UI Integration Tests；程序化业务状态断言；UIA Tree 查询；仅在目标窗口可安全操作时使用 UIA Invoke；日志和诊断文件；指定窗口视觉捕获。
++- 原则上不得抢占用户当前的鼠标、键盘、前台窗口、焦点或活动桌面。
++- 不得为了普通 UI 测试反复调用 `SetForegroundWindow`、`SetFocus`、`SendInput`、全局鼠标移动、全局键盘输入，或用 `ShowWindow` / `SetWindowPos` 反复激活窗口。
++- 只有测试真实前台交互、多屏切换或焦点行为时才允许申请短暂前台操作。执行前必须提示用户，测试结束后恢复用户原有工作环境；不得把一次批准扩展到后续任务。
++- 不得为了拿到视觉证据而创建大量窗口、进程或高分辨率截图副本。测试窗口必须使用真实 GPUI 测试程序；能复用现有 Release 窗口时不要重复启动。
++
++### Windows Virtual Desktops（Win+Tab）
++
++- 优先尝试 Windows 11 自带虚拟桌面：`Win+Ctrl+D` 创建新桌面，`Win+Tab` 创建或管理桌面，把 GPUI 测试窗口移动到专用的 DP GUI Test 桌面，用户继续在原桌面工作。
++- **Windows Virtual Desktop 是工作空间隔离，不是进程、CPU、RAM 或安全会话隔离。** 测试窗口即使不可见也可能持续运行、渲染和消耗资源；不能因为窗口不可见就假定它已停止或没有风险。
++- 不得自动切换用户当前虚拟桌面；不得为了操作目标窗口反复把它切回用户桌面；不得用 Win+Tab / 快捷键代替有明确授权的前台操作。
++- 优先通过 UIA 查询和 Invoke 操作目标窗口。非活动虚拟桌面里的 UIA 是否可用必须通过真实测试确认，不能假定可用，也不能假定不可用。
++- 对截图优先尝试 WGC 指定窗口捕获。WGC 在非活动桌面上的实际行为必须实测；如果无法在隐藏桌面可靠捕获，报告限制，不得强行切换用户桌面。
++- 可以使用官方 `IVirtualDesktopManager` 的窗口归属查询和移动接口；不得依赖未经验证的内部 COM 接口进行复杂虚拟桌面控制。当前会话没有现成的非活动桌面测试窗口时，应把该项标为未验证，不得伪造跨桌面结果。
++
++### 豆包虚拟桌面
++
++- 用户可从“本地电脑 → 操作电脑 → 豆包虚拟桌面”进入该方案，这是优先评估的非干扰 GUI 操作路径。
++- 如果当前环境已有正常授权且可以使用，可用于 GPUI 实际 GUI 检查；不得干扰用户当前键鼠，并允许用户暂停和接管。
++- 如果授权失败：不得绕过认证；不得读取或窃取凭据；不得要求用户为此修改 Windows 密码或安全策略。应记录失败原因，回退到 Windows Virtual Desktop。
++- 豆包云电脑和本地虚拟桌面必须区分。云电脑不自动拥有本地仓库和归档权限；没有明确授权时，不得上传完整项目、数据集、真实配置和交易密钥。
++
++### Win32 独立 Desktop Object
++
++`CreateDesktop` / `SetThreadDesktop` 属于底层 Window Station / Desktop 机制，不是普通 Win+Tab 虚拟桌面。本项目禁止为了普通 GPUI 调试自行创建、切换或修改系统 Input Desktop；除非主控明确批准专项研究，否则不采用此机制。
++
++### GUI 捕获与阻塞保护
++
++- 优先使用 UIA Tree、GPUI DevTools、Windows Graphics Capture（WGC）指定窗口和日志证据。
++- `PrintWindow` 是同步调用，存在阻塞可能。若确实需要调用，必须放入独立 helper process，给操作设置超时；超时只终止自己的 helper process，不得让 GUI 主进程或 Agent 主进程永久阻塞。
++- 不得无限循环截取屏幕、无限重试或不断创建高分辨率图片副本。捕获 helper 必须有明确 PID、创建时间、父进程、工作目录、命令行、超时和清理路径。
++
++### 后台调试验收
++
++每次重大 GPUI 任务报告必须明确：是否使用后台虚拟桌面；是否抢占前台；是否使用真实鼠标或键盘输入；是否通过 UIA 操作；是否使用 WGC 或 PrintWindow；非活动桌面是否可正确读取与截图；哪些项目因后台窗口不可交互而未验证。事实、推断和未验证事项必须分开写。
++
++## Python 与本机资源安全规范
++
++**适用范围：**所有 Agent 启动的 Python、图片处理、数据分析和自动化脚本。这是长期强制规则，不因任务紧急而放宽。
++
++### Python 不是默认工具
++
++- 优先使用 Rust 项目现有 Core API、`cargo test`、CLI、UIA、PowerShell / Windows API 和流式处理工具。
++- 只有确实需要 Python 时才使用；禁止仅为了方便，把已有 Rust 逻辑或大数据处理转交给 Python 全量读取。
++- 已有 Rust Core 能完成的任务，优先调用 Rust。
++
++### 运行前检查系统资源
++
++启动中大型 Python / 图像 / 数据处理任务前，先读取：物理 RAM 总量；当前可用物理 RAM；系统 Commit 使用量和上限；当前 Commit 使用百分比；已运行的同类重负载任务。
++
++默认要求：
++
++- 系统可用物理内存至少为 `max(2 GiB, total RAM × 20%)`。
++- 系统 Commit 使用率低于 75% 才允许启动大型任务。
++- 同一时间最多允许一个大型 Python 数据处理或图片处理任务。
++- 资源条件不满足时，暂停任务、改为流式分批处理，或向主控报告资源不足；不得冒险启动可能造成系统卡死的任务。
++
++### 单任务内存预算
++
++- 默认 Python Worker Commit 预算为 `min(2 GiB, physical RAM × 20%)`。
++- 允许由主控批准更高预算，但不能由 Agent 自行放宽。
++- 达到预算 70%：WARN。达到预算 85%：停止继续读取 / 分配，尝试安全结束任务。达到硬限制：任务失败必须被隔离，不允许耗尽整台 Windows 的系统资源。
++
++### Windows Job Objects
++
++优先通过 Windows Job Object 对 Agent 启动的 Python worker 及其子进程实施内存限制。可评估 `JOB_OBJECT_LIMIT_JOB_MEMORY`、`JOBOBJECT_EXTENDED_LIMIT_INFORMATION`、`SetInformationJobObject` 和 Job Memory Limit Notifications。
++
++- 必须在 worker 开始大量分配前完成 Job Object 绑定；尽可能确保 worker 子进程继承相同 Job 限制。
++- 限制使用可配置的预算，并记录 `PeakJobMemoryUsed` / `PeakProcessMemoryUsed`。
++- 超限时优先停止当前任务，而不是影响整个 Agent、Desktop 或用户进程；清理时只能终止本任务自己创建的进程树。
++- 如果当前 Agent 运行器无法可靠设置 Job Object，不得声称有硬内存限制；应改为单任务、软预算、进程监控和流式处理，并报告限制。
++
++### 大数据和 Parquet
++
++严禁把整个本地 3.3 GB 数据集一次性读入 Pandas / NumPy。优先使用 PyArrow `ParquetFile`、Row Group / record batch、列投影、时间区间过滤、分区逐个处理和结果流式落盘。
++
++禁止无理由：全量 `read_parquet`；全量 DataFrame copy；多份 `float64` 数组副本；把全部结果先保存在列表中再一次性处理。需要全量扫描时，先统计文件数、行数和列投影后的字节量，再决定分批策略。
++
++### 图片与截图处理
++
++默认逐张处理图片：截图后直接落盘；逐张读取和关闭；不长期缓存原始 RGBA / NumPy 数组；除非确有需要，不生成完整尺寸的图像副本；montage 使用缩略图；不同时打开大量高分辨率 PNG；Pillow / NumPy 对象及时释放；对长期处理任务记录 peak memory。
++
++一张约 `2482×1391` 的 32-bit 原始图片解码后约占 `13.8 MiB`；PNG 文件压缩后的大小不能代表内存占用。不得批量解码后一直保留在 RAM。
++
++### 监控与内存诊断
++
++优先使用系统级内存证据：Working Set、Private Bytes / Commit Size、Peak Working Set、Job Memory、系统 Available MBytes、System Commit 使用率。
++
++Python `tracemalloc` 只作为可选诊断，用于定位 Python 内部对象分配；它不能单独代表 NumPy 等原生扩展和整个进程的内存消耗。
++
++如怀疑内存泄漏：先记录进程 PID 和命令行；记录 parent PID；记录起始时间；按间隔采样内存；记录峰值；与 System Event Log 对照。不得只看 Working Set 就断定系统 Commit 没有风险。
++
++读取 Event ID 2004 时必须同时读取 XML 字段中的 `SystemCommitLimit`、`SystemCommitCharge`、`PhysicalMemorySize`、`PhysicalMemoryUsage` 和 `ProcessInfo` 的进程名、PID、`CreationTime`、`CommitCharge`。Event ID 2004 是 Resource-Exhaustion-Detector 线索；没有 2004 也不能直接断言没有物理 RAM 压力，有 2004 也不能只凭事件 ID 推断具体脚本。
++
++历史内存事件调查结果必须分为：`CONFIRMED`（有事件记录和进程证据）；`LIKELY`（有内存曲线或多个间接证据）；`UNVERIFIED`（没有历史进程采样，无法归因）。不得为了给用户一个确定答案而猜测。
++
++### 超时与进程清理
++
++每个 Agent 启动的 Python worker、截图 helper、图片处理进程、UI 自动化子进程，都必须具有：明确 PID、创建时间、父进程、工作目录、命令行、超时、资源预算、正常结束和清理路径。
++
++禁止无限等待、无限重试、无限内存增长、无限截图循环。不知道进程所有权时，禁止执行 `Stop-Process -Name python`；发生失败只终止当前 Agent 创建的进程，不要杀用户自己运行的 Python。
++
++### 内存告警
++
++如果出现 Windows Event ID 2004；Commit 使用率异常增长；系统可用内存低于安全线；单任务突破预算；或桌面持续失去响应，立即：
++
++1. 停止当前资源密集型任务。
++2. 保留进程信息与日志。
++3. 确认并仅终止本任务创建的 worker。
++4. 不自动重启整个 Windows，不擅自清理用户文件。
++5. 向用户报告问题和证据，区分事实、推断和未验证事项。
++
++## 统一 Python 安全启动入口（DP-DEV-OPS-02）
++
++**适用范围：**所有 Agent 启动的 Python、图片处理、数据分析和自动化脚本，尤其是 medium / large 任务。本入口是 Agent 的默认 Python 启动方式；内置 Skill 内部的直接 `python` 调用属于未接入路径，不等同于已受保护。
++
++### 默认入口
++
++- PowerShell 入口：`tools\safe-python\Invoke-SafePython.ps1`。
++- Windows 原生 helper：`tools\safe-python\SafePythonLauncher.cs`，通过 `Add-Type` 加载；不安装全局 Python hook，不劫持 `python.exe` / `python3`。
++- 调用示例：
++
++```powershell
++pwsh -NoProfile -File tools\safe-python\Invoke-SafePython.ps1 `
++  -Profile medium `
++  -LogPath "$env:TEMP\my-task.jsonl" `
++  -PythonArgs @('tools\my_script.py', '--arg', 'value')
++```
++
++- `-Profile small | medium | large`。默认 Job 上限：`small=512 MiB`；`medium=min(1 GiB, physical_RAM × 10%)`；`large=min(2 GiB, physical_RAM × 20%)`。
++- `-LimitMiB` 只能把预算调低；超过 profile 上限会被拒绝。不得自行提高预算。
++- `-PreflightOnly` 只做资源预检；`-DryRun` 只打印解析结果。
++- `-TestFault` 仅用于验收测试注入；正式任务不得使用 `preflight-fail` / `assign-fail`。
++
++### 进程创建与失败关闭
++
++- 顺序固定为：`CreateJobObject` → 设置 `JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_JOB_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` → `CreateProcessW`（`CREATE_SUSPENDED`）→ `AssignProcessToJobObject` → `ResumeThread`。
++- `AssignProcessToJobObject` 失败时必须终止被挂起的子进程、关闭 Job/进程/线程句柄，并以退出码 `3` 失败；不得在未受 Job 保护的情况下继续启动大型任务。
++- 不得使用 `CREATE_BREAKAWAY_FROM_JOB` 绕过父 Job。
++- Python 创建的子进程继承该 Job；任务结束或失败关闭 Job 时，只能清理本任务创建的进程树。
++
++### 资源预检与预算
++
++- 启动 medium / large 前：可用物理内存至少 `max(2 GiB, total RAM × 20%)`；System Commit 使用率必须 `< 75%`。
++- 同一时间最多一个 medium / large 安全 Job；第二个直接以退出码 `4` 拒绝，不等待。
++- 默认超时 `-TimeoutSeconds 3600`；默认采样间隔 `250 ms`。
++- 达到 Job 预算 70%：WARN；达到 85%：停止当前 Job（退出码 `85`）；达到 100%：由 Job Object 硬 Commit 限制阻止进一步申请。
++- `PeakJobMemoryUsed` 是 Job 的高水位统计值，可能高于 `JobMemoryLimit`，不能把它当作当前 Commit；硬限制以 `Job commit` 和分配失败为准。
++
++### 日志与退出码
++
++- 默认日志目录：`%LOCALAPPDATA%\DeepPrediction\safe-python\logs`；可用 `-LogPath` 指定。
++- JSONL 记录包含：profile、Python 路径、参数、工作目录、预检字段、Job limit、系统可用内存、System Commit 百分比、worker PID、`process_ids`、`JobProcessCount`、`job_commit_bytes`、`PeakJobMemoryUsed`、`PeakProcessMemoryUsed`、70% WARN、85% STOP、final。
++- 退出码：`0` 正常；`2` 预检拒绝；`3` 启动 / Assign / Resume 失败；`4` medium/large 互斥占用；`85` 85% 软上限停止；`124` 超时；其他为 Python 退出码。
++- 不得把退出码 `3` / `2` 当作成功，也不得在失败后无保护重试。
++
++### 使用边界
++
++- Agent 启动 medium / large Python 时必须使用本入口；small 任务也应优先使用。不得直接用 `python.exe` 绕过。
++- 用户自己的 Python 程序不受本入口管理；不得为了“统一”而终止用户的 Python 进程。
++- 内置 Skill 的 `html/scripts/shot.py`、`pdf/scripts`、`ppt/scripts`、`jimeng-drama/scripts/breakdown/project.py` 等目前仍直接调用 Python；调用其中 medium / large 任务前，必须用本入口包裹，或报告为未接入 / 未保护。
++- 3 GB 级 Parquet 归档必须使用 `pyarrow.parquet.ParquetFile`、row group、record batch、列投影、分区 / 时间过滤和边处理边落盘；禁止无理由全量 `read_table` / `read_parquet` 或把全部结果先放进列表。
++- 本入口不修改 Windows 账户、安全策略、Kill Switch、生产 Shadow 或交易配置；不得用于生产 VPS 上的 Python 任务。
++
++## 外部主控协作与附件交付规范
++
++**适用范围：**当本地执行模型（Flash、Codex 或其他 Agent）与外部主控模型协作时使用。外部主控负责产品方向、架构决策、任务分解、设计裁决和最终验收；本地 Agent 负责代码实施、测试、检查和证据采集。两者之间必须有可靠的信息交付方式。
++
++### 什么时候需要向外部主控交付附件
++
++并非每一个任务都必须生成附件包，本地 Agent 应判断任务性质。以下情况原则上应主动准备可交付证据：
++
++- 需要外部主控评估 UI / UX 或视觉设计。
++- 需要外部主控阅读真实截图、图表或界面布局。
++- 需要对复杂代码修改进行架构审查。
++- 需要判断存在争议的数据语义。
++- 关键测试失败，需要外部主控分析日志。
++- 需要对比修改前后的实际效果。
++- 任务影响产品信息架构、核心调用链或运行安全。
++- 本地 Agent 无法独立判定的设计或技术问题。
++
++以下情况通常不需要附件包：简单且已经明确的代码修复；没有争议的格式调整；已有充分测试证明的局部修改；仅需汇报几个简单数值的任务。
++
++原则：只在外部主控需要实际查看或决策时，交付对应附件，不制造无意义的文件包。
++
++### 不允许仅用本地路径代替附件
++
++例如 `C:\Users\...\desktop\screenshot.png`、`D:\dev\projects\...\report.md`。这些路径只能在本地开发机器上访问。不能假定外部主控可以读取本机绝对路径、`localhost` / `127.0.0.1`、内网地址、仅 VPS 内可访问的文件，或尚未提交或上传的 Git 工作区文件。
++
++当外部主控需要检查文件内容时，必须提供实际附件，或者经过验证的外部可访问链接。报告中写了路径不代表文件已经交付。
++
++### 首选交付方式：实际聊天附件
++
++优先将需要审查的文件直接作为附件交给外部主控。
++
++对于视觉任务：关键页面截图应作为独立 PNG/JPG 图片附件；不得只在 Markdown 报告中列出截图路径；不得只提供本地图片路径；不得只提供一张严重缩小的拼图代替原图。可以同时提供一张总览拼图，但关键页面仍需保留原始分辨率。
++
++对于代码和测试任务：提供完整 Markdown 报告；需要审查 diff 时提供针对性 `.patch`；需要核对行为时提供精简日志。不要把整个 `target` 目录、整个仓库或大量无关文件作为附件。
++
++对于大型证据集合：可提供一个 ZIP 归档，ZIP 内保留目录结构、文件名和 manifest。视觉验收所需的核心截图仍应单独附上，不能假定压缩包内图片一定能被直接进行视觉分析。
++
++### 备用交付方式：公开 HTTPS 直链
++
++当平台附件数量或大小受限时，可以临时使用外部可访问的 HTTPS 文件链接。优先使用：GitHub 临时公开证据仓库；GitHub raw 直链；有 HTTPS 和有效证书的临时静态文件服务；其他外部主控可以直接访问的文件托管服务。
++
++使用前必须实际验证：从外部网络访问成功；HTTP 返回 200；`Content-Type` 与实际文件格式一致；下载结果与本地文件 SHA256 一致；不要求登录、Cookie 或内部网络权限；文件没有因代理、缓存或缩略图处理而变形。
++
++**仅从本地机器或同一 VPS 返回 HTTP 200，不足以证明外部主控能够访问。** 公开链接只用于交付必要的、已经脱敏的证据。不得公开：交易密钥、API token、session key、私有配置、用户个人信息、未经授权的生产数据、完整源代码仓库（除非明确获得授权）。
++
++临时服务使用完成后，应停止服务、关闭公网入口并清除临时文件。临时 GitHub 证据仓库在确认不再需要后，应由仓库所有者清理。
++
++### UI / UX 审查证据包规范
++
++当外部主控需要审查 GPUI 页面设计时，建议目录结构：
++
++```
++handoff/
++└── DP-DESKTOP-XX/
++    ├── README.md
++    ├── screenshots/
++    │   ├── overview-full.png
++    │   ├── overview-1180x720.png
++    │   ├── replay-loaded.png
++    │   ├── shadow-connected.png
++    │   └── montage.png
++    ├── accessibility/
++    │   ├── uia-summary.json
++    │   └── uia-tree.txt
++    ├── devtools/
++    │   └── inspector-notes.md
++    └── tests/
++        └── test-summary.txt
++```
++
++只放本任务实际需要的文件，不要求每次生成全部目录。README 至少说明：任务编号；当前 Git HEAD；分支及工作树状态；使用的构建 profile；是否启用了 DevTools；实际运行的二进制身份；窗口逻辑尺寸和物理像素尺寸；Windows DPI / scale factor；离线 / 在线状态；数据是本地真实数据、公开数据还是测试数据；哪些页面已实际运行；哪些只是空态；哪些操作实际通过 UIA 执行；哪些行为尚未验证。
++
++每张截图都应保留原始分辨率。不得把设计稿、模拟数据界面或旧版截图伪装为本轮实际运行结果。
++
++### 代码审查与故障分析附件规范
++
++当需要外部主控参与技术判断时，按需要交付：完整任务报告；关键源文件或最小 patch；调用链定位；测试命令及退出码；失败日志和上下文；Git diffstat；关键文件 SHA256；运行环境和依赖版本。
++
++日志应提供足够的前后上下文，不得只截取一条孤立错误。禁止把真实密钥或敏感环境变量包含在附件中。
++
++### 附件清单与哈希
++
++证据交付时，生成一个简洁的 manifest：
++
++```
++filename  file_size  mime_type  sha256  description  evidence_level
++```
++
++证据等级使用：`UNIT`、`MOCK`、`UI_TEST`、`UIA_LIVE`、`GPUI_DEVTOOLS`、`LIVE_VENUE`、`SCREENSHOT`。
++
++对截图说明：是否来自实际运行的应用；是否来自 Release 或 DevTools 构建；是否启用了离线模式；是否使用了真实数据；是否通过真实用户交互或 UIA 导航到对应页面。不得把截图、测试或 mock 证据相互替代。
++
++### 外部主控交付后的汇报方式
++
++任务最终回复必须说明：是否需要外部主控参与审查，以及为什么；已经交付哪些附件；每份附件的实际文件名；对应证据等级；公开 HTTPS 链接（如使用）；哪些内容尚未交付；是否需要外部主控作出下一步决策。
++
++如果仅提供本地路径，必须明确指出外部主控尚未收到文件。不得声称“外部主控已经看到”未经实际交付的附件。
++
++### 协作原则
++
++不要每个任务都向外部主控提交海量文件，不要把所有思考过程和中间产物都打包，只传递帮助外部主控作出具体决策的必要证据。涉及产品设计时，优先交付真实运行界面，而不是大段自我评价；涉及业务安全时，优先交付可复核的调用链、日志和测试；涉及争议时，把事实、推断和未验证事项分开写。
++
++外部主控的任务是决策，不是猜测本地文件是什么。Agent 的责任是提供真实、准确、可访问的证据。
++
+ ## Servers
+ 
+ **Current host: HK VPS `root@<vps>`** (Debian). It runs the
+

@@ -1,0 +1,16 @@
+{
+  "root": "<repo>",
+  "launcher": "<repo>\\tools\\safe-python\\Invoke-SafePython.ps1",
+  "profile": "medium",
+  "limit": 0,
+  "timeout": 10,
+  "hold": 0,
+  "log": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\09-heavy-busy.jsonl",
+  "out": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\09-heavy-busy.out",
+  "err": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\09-heavy-busy.err",
+  "test_fault": "none",
+  "py_args": [
+    "tools\\safe-python\\tests\\worker_sleep.py",
+    "1"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "root": "<repo>",
+  "launcher": "<repo>\\tools\\safe-python\\Invoke-SafePython.ps1",
+  "profile": "small",
+  "limit": 128,
+  "timeout": 8,
+  "hold": 1500,
+  "log": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\06-suspend.jsonl",
+  "out": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\06-suspend.out",
+  "err": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\06-suspend.err",
+  "test_fault": "none",
+  "py_args": [
+    "tools\\safe-python\\tests\\worker_sentinel.py",
+    "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\suspend-sentinel.txt"
+  ]
+}

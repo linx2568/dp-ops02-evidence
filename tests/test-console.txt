@@ -1,0 +1,13 @@
+[01:40:12] PASS exit=0 small output ok; final_active=0
+[01:40:15] PASS exit=1 MemoryError=True; final_active=0
+[01:40:18] PASS exit=1 MemoryError=True; final_active=0
+[01:40:22] PASS exit=0 max_total_processes=4; max_active=4; final_active=0
+[01:40:25] PASS exit=85 max_total_processes=4; peak_job_mib=132.43; final_active=0
+[01:40:30] PASS exit=0 suspended_event=True; sentinel_before=False; sentinel_after=True; workers_before=1; workers_after=0
+[01:40:32] PASS exit=3 start_failed=True; sentinel=False; workers=0
+[01:40:39] PASS exit=85 stop_event=True; stop_sample=True; peak_job_mib=110.81; final_active=0
+[01:40:44] PASS exit=4 first_started=True; second_exit=4; busy_event=True; workers_before=1; after=0
+[01:40:50] PASS exit=0 user_before=True; user_after=True; job_active=0
+[01:40:52] PASS exit=2 rejected=True; sentinel=False; workers=0
+[01:40:57] PASS exit=0 row_groups=10; rows=50000; batches=7; max_batch_rows=8192; final_active=0
+[01:40:58] leftover_test_python=0

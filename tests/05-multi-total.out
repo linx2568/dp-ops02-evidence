@@ -1,0 +1,5 @@
+child_index=0 pid=27080
+child_index=1 pid=10296
+child_index=2 pid=28376
+child_exit=1 output='worker_pid=27080 target_mb=50\nallocated_mb=8\nallocated_mb=16\nallocated_mb=24\nallocated_mb=32\nMEMORY_ERROR'
+85

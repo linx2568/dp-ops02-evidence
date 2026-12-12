@@ -1,0 +1,7 @@
+worker_pid=22388 target_mb=30
+allocated_mb=8
+allocated_mb=16
+allocated_mb=24
+allocated_mb=32
+NO_MEMORY_ERROR
+0

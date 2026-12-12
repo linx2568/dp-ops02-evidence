@@ -1,0 +1,17 @@
+{
+  "root": "<repo>",
+  "launcher": "<repo>\\tools\\safe-python\\Invoke-SafePython.ps1",
+  "profile": "small",
+  "limit": 128,
+  "timeout": 30,
+  "hold": 0,
+  "log": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\04-inherit.jsonl",
+  "out": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\04-inherit.out",
+  "err": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\04-inherit.err",
+  "test_fault": "none",
+  "py_args": [
+    "tools\\safe-python\\tests\\worker_children.py",
+    "3",
+    "15"
+  ]
+}

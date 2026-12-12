@@ -1,0 +1,16 @@
+{
+  "root": "<repo>",
+  "launcher": "<repo>\\tools\\safe-python\\Invoke-SafePython.ps1",
+  "profile": "small",
+  "limit": 128,
+  "timeout": 20,
+  "hold": 0,
+  "log": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\12b-parquet-batches.jsonl",
+  "out": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\12b-parquet-batches.out",
+  "err": "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\12b-parquet-batches.err",
+  "test_fault": "none",
+  "py_args": [
+    "tools\\safe-python\\tests\\parquet_batches.py",
+    "<repo>\\docs\\screenshots\\dev-ops-02\\tests\\sample.parquet"
+  ]
+}

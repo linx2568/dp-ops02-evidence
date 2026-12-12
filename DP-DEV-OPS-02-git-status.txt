@@ -1,0 +1,88 @@
+DP-DEV-OPS-02 Git status
+generated=2026-12-13T01:45:48.2452980+08:00
+HEAD=af7eaa08c3b99247fe9927ec971bd3ed86daee04
+branch=main
+ahead_behind=0	34
+
+## git status -sb
+## main...origin/main [ahead 34]
+ M AGENTS.md
+ M crates/core/src/recording_api.rs
+ M crates/core/src/shadow.rs
+ M crates/core/src/ws.rs
+ M desktop/Cargo.lock
+ M desktop/Cargo.toml
+ M desktop/src/jobs.rs
+ M desktop/src/main.rs
+ M desktop/src/state.rs
+ M desktop/src/theme.rs
+ M desktop/src/views_archive.rs
+ M desktop/src/views_backtest.rs
+ M desktop/src/views_monitor.rs
+?? %TEMP%/
+?? crates/core/examples/
+?? desktop/src/eventlog.rs
+?? desktop/src/frames.rs
+?? desktop/src/panorama.rs
+?? desktop/src/ui_tests.rs
+?? desktop/src/views_diag.rs
+?? desktop/src/views_live.rs
+?? desktop/src/views_overview.rs
+?? desktop/src/views_replay.rs
+?? desktop/src/views_shadow.rs
+?? docs/DESKTOP-01-REPORT.md
+?? docs/DESKTOP-01-TOOLCHAIN.md
+?? docs/DESKTOP-01R-REPORT.md
+?? docs/DESKTOP-02-PHASE-A.md
+?? docs/DESKTOP-02R-REPORT.md
+?? docs/DESKTOP-03A-REPORT.md
+?? docs/DESKTOP-03B-REPORT.md
+?? docs/DP-DESKTOP-03A-git-stat.txt
+?? docs/DP-DESKTOP-03A-worktree.diff
+?? docs/DP-DESKTOP-03A.patch
+?? docs/DP-DESKTOP-03B-git-stat.txt
+?? docs/DP-DESKTOP-03B.patch
+?? docs/DP-DEV-OPS-01-REPORT.md
+?? docs/DP-DEV-OPS-01-evidence.zip
+?? docs/DP-DEV-OPS-01-git-status.txt
+?? docs/DP-DEV-OPS-01.patch
+?? docs/DP-DEV-OPS-02-REPORT.md
+?? docs/DP-DEV-OPS-02-agents-section.md
+?? docs/LIVE-10B-SHADOW-START.md
+?? docs/screenshots/
+?? tools/
+
+## git diff --stat
+ AGENTS.md                        |  397 ++++
+ crates/core/src/recording_api.rs |    9 +-
+ crates/core/src/shadow.rs        | 4818 ++++++++++++++++++++++++++++++++++++--
+ crates/core/src/ws.rs            |   15 +-
+ desktop/Cargo.lock               |  525 ++++-
+ desktop/Cargo.toml               |   18 +-
+ desktop/src/jobs.rs              |  105 +-
+ desktop/src/main.rs              | 1454 +++++++++---
+ desktop/src/state.rs             |  283 ++-
+ desktop/src/theme.rs             |  925 +++++++-
+ desktop/src/views_archive.rs     |  958 +++-----
+ desktop/src/views_backtest.rs    |  815 ++++++-
+ desktop/src/views_monitor.rs     | 1677 +++++++------
+ 13 files changed, 9898 insertions(+), 2101 deletions(-)
+
+## git diff --numstat -- AGENTS.md
+397	0	AGENTS.md
+
+## gate fixtures status
+(empty)
+
+## new OPS-02 files
+tools\safe-python\Invoke-SafePython.ps1 | 13289 B | 378 lines | A3AE4FBAF915F98AFD2D0ACF6A2697BF284E1CD555A0C35F4FBAFA6879278F36
+tools\safe-python\SafePythonLauncher.cs | 23099 B | 621 lines | 1955727EF21EC33B35CC4E93EE33275FDB6D708C34F60B2D5B8A8B56D06CB75D
+tools\safe-python\tests\make_parquet.py | 671 B | 18 lines | 5601281EF2AD16EF6FB4741940B4850CDED3565B5DAD2180915D91E5B571FCA1
+tools\safe-python\tests\parquet_batches.py | 941 B | 30 lines | 1731042DB64DBDC01BB717E8D6862310CCD720639BCDCD48AF69130DAE9D4538
+tools\safe-python\tests\run-tests.ps1 | 20016 B | 353 lines | EFF7104A633F6063A1B68F59E6C1B473C6FBBB811AD3298A7C3E45D47CE73577
+tools\safe-python\tests\user_process.py | 320 B | 10 lines | 288B37598A404481123FF2C966B387164C54606C7A23009C3A3B9152379CA3CE
+tools\safe-python\tests\worker_alloc.py | 698 B | 21 lines | 10C682B5223EDFFB45DF49EBB8B6E2D7AD17C82CF8037A0DF6688C5E601154F1
+tools\safe-python\tests\worker_children.py | 899 B | 29 lines | DB8554235BC70C41962CC01155A67AF980D5331F40324229915640826ADC5943
+tools\safe-python\tests\worker_hard.py | 445 B | 14 lines | 8A30DE48C4C0725F55C06F0913DE46A33CF2A8F79B1A7862193994A6C4374D97
+tools\safe-python\tests\worker_sentinel.py | 376 B | 13 lines | E12C6E0BBF63337A11E42BC7D8AA9671A83A4F701923E02E277E95B9BFEE0A83
+tools\safe-python\tests\worker_sleep.py | 313 B | 10 lines | C8D1F34F2F4F90AF030AB6B73CB467352B722D44E3E950BD4BE00F8A30D5D347

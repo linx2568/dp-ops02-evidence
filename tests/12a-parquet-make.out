@@ -1,0 +1,2 @@
+rows=50000 row_groups=10 path=<repo>\docs\screenshots\dev-ops-02\tests\sample.parquet
+0
