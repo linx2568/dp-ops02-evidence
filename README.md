@@ -14,15 +14,15 @@ No access tokens, session keys, passwords, private configuration, production dat
 
 ## Raw entry points
 
-- [A–I report](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/DP-DEV-OPS-02-REPORT.md)
-- [12-test summary](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/tests/test-summary.txt)
-- [12-test results JSON](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/tests/test-results.json)
-- [Evidence manifest](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/MANIFEST.csv)
-- [Full evidence ZIP](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/evidence.zip)
-- [SHA256SUMS](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/SHA256SUMS.txt)
-- [AGENTS section](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/DP-DEV-OPS-02-agents-section.md)
-- [Git status](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/DP-DEV-OPS-02-git-status.txt)
-- [Tracked AGENTS diff](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/main/DP-DEV-OPS-02-git-diff.txt)
+- [A–I report](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/DP-DEV-OPS-02-REPORT.md)
+- [12-test summary](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/tests/test-summary.txt)
+- [12-test results JSON](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/tests/test-results.json)
+- [Evidence manifest](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/MANIFEST.csv)
+- [Full evidence ZIP](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/evidence.zip)
+- [SHA256SUMS](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/SHA256SUMS.txt)
+- [AGENTS section](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/DP-DEV-OPS-02-agents-section.md)
+- [Git status](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/DP-DEV-OPS-02-git-status.txt)
+- [Tracked AGENTS diff](https://raw.githubusercontent.com/linx2568/dp-ops02-evidence/delivery-final/DP-DEV-OPS-02-git-diff.txt)
 
 ## Result
 
